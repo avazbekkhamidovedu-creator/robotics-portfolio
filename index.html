@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script>(function(){try{var t=localStorage.getItem('theme');if(/^(ember|blueprint|circuit|neon)$/.test(t))document.documentElement.setAttribute('data-theme',t)}catch(e){}})()</script>
+  <title>Robotics portfolio</title>
+  <meta name="description" content="Robotics portfolio and interactive robot lab.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230a1428'/%3E%3Cg fill='%23ffc400'%3E%3Ccircle cx='16' cy='16' r='8'/%3E%3Crect x='14' y='3' width='4' height='26' rx='1'/%3E%3Crect x='14' y='3' width='4' height='26' rx='1' transform='rotate(60 16 16)'/%3E%3Crect x='14' y='3' width='4' height='26' rx='1' transform='rotate(120 16 16)'/%3E%3C/g%3E%3Ccircle cx='16' cy='16' r='3.5' fill='%230a1428'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="home">
+  <header class="nav">
+    <div class="wrap">
+      <a class="logo" href="index.html">ROBO<b>//</b>LAB</a>
+      <span class="sys"><i class="led"></i>SYS: ONLINE</span>
+      <nav class="nav-links" aria-label="Main">
+        <a href="index.html" aria-current="page">Home</a>
+        <a href="lab.html">Lab</a>
+        <a href="projects.html">Projects</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- HERO -->
+    <section class="hero" id="hero">
+      <canvas class="hero-bg" id="heroBg" aria-hidden="true"></canvas>
+      <svg class="gears" viewBox="0 0 260 250" aria-hidden="true">
+        <g transform="translate(80 80)"><path class="gear spin" style="animation-duration:28s" data-gear="14,60,50"/></g>
+        <g transform="translate(162 127)"><path class="gear spin rev" style="animation-duration:20s" data-gear="10,44,35"/></g>
+        <g transform="translate(150 194)"><path class="gear spin" style="animation-duration:16s" data-gear="8,32,24"/></g>
+      </svg>
+      <div class="wrap hero-grid">
+        <div class="hero-text">
+          <div class="label"><i class="led amber"></i> <span id="heroLoc">workshop terminal</span></div>
+          <h1 id="heroName" class="name-big"></h1>
+          <p class="role" id="heroRole"></p>
+          <p class="typed-line">I <span class="typed" id="typed"></span><span class="cur" aria-hidden="true"></span></p>
+          <p class="tagline" id="heroBio"></p>
+          <div class="cta">
+            <a class="btn primary big" href="lab.html">Try the Robot Lab &rarr;</a>
+            <a class="btn big" href="projects.html">View Projects</a>
+          </div>
+        </div>
+        <div class="panel hero-robot">
+          <div class="rb-top"><div class="label rb-label"><i class="led"></i> unit-02 // lamp-bot</div><div class="rb-stat mono" aria-hidden="true"><i class="lamp-dot"></i>LIGHT: ON <span class="dim">&middot; <span id="lampMode">TRACKING</span></span></div></div>
+          <canvas id="heroLamp" width="560" height="460" role="img" aria-label="Interactive robot desk lamp with its light on. It turns to look at your cursor; click to make it hop."></canvas>
+        </div>
+      </div>
+    </section>
+    <div class="hazard thin" aria-hidden="true"></div>
+
+    <!-- STATS -->
+    <section class="wrap stats" id="stats" aria-label="Numbers"></section>
+
+    <!-- ABOUT -->
+    <section class="wrap sect" id="about">
+      <div class="sect-head"><div class="label">01 // about me</div><h2>The person behind the robots</h2></div>
+      <div class="about-grid">
+        <figure class="hud-frame" id="photoFrame"></figure>
+        <div class="panel about-text" id="aboutText"></div>
+      </div>
+    </section>
+
+    <!-- FEATURED -->
+    <section class="wrap sect" id="featured">
+      <div class="sect-head"><div class="label">02 // featured projects</div><h2>Things I have built</h2><p class="dim">Click a card to open the project page.</p></div>
+      <div class="hlist" id="featGrid"></div>
+      <p class="center"><a class="btn" href="projects.html">All projects &rarr;</a></p>
+    </section>
+
+    <!-- SKILLS -->
+    <section class="wrap sect" id="skills">
+      <div class="sect-head"><div class="label">03 // skills</div><h2>What I work with</h2></div>
+      <div class="skills-grid" id="skillsGrid"></div>
+    </section>
+
+    <!-- JOURNEY -->
+    <section class="wrap sect" id="journey">
+      <div class="sect-head"><div class="label">04 // journey</div><h2>How I got here</h2></div>
+      <ol class="timeline" id="timeline"></ol>
+    </section>
+
+    <!-- CONTACT -->
+    <section class="wrap sect" id="contact">
+      <div class="panel contact">
+        <div class="label">05 // contact</div>
+        <h2>Let&rsquo;s build something</h2>
+        <p class="dim" id="contactText">Questions, ideas or a robot that needs a brain? Send me a message.</p>
+        <div class="cta" id="contactBtns"></div>
+        <p class="dim mono small" id="contactEmail"></p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer"><div class="wrap"></div></footer>
+
+  <script src="js/profile.js"></script>
+  <script src="js/common.js"></script>
+  <script src="js/project-demos.js"></script>
+  <script src="js/projects.js"></script>
+  <script src="js/home.js"></script>
+  <script src="js/home-robot.js"></script>
+  <script src="js/home-lamp.js"></script>
+</body>
+</html>
