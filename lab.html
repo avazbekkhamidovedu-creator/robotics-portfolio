@@ -46,7 +46,18 @@
       <button class="tab" role="tab" data-mode="pick" aria-selected="false">Pick &amp; Place</button>
       <button class="tab" role="tab" data-mode="pour" aria-selected="false">Pour Water</button>
     </div>
-    <div class="stage"><canvas id="stage" width="960" height="540" tabindex="0" aria-label="Robot arm simulation"></canvas></div>
+    <div class="stage"><canvas id="stage" width="960" height="540" tabindex="0" aria-label="Robot arm simulation"></canvas>
+      <div class="cam-gate" id="camGate" role="dialog" aria-labelledby="camGateTitle" hidden>
+        <div class="cam-gate-box">
+          <svg class="cam-gate-ico" viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="m15 11 6-3.5v9L15 13"/></svg>
+          <h2 id="camGateTitle">Turn on your camera</h2>
+          <p>The robot copies your hand. Allow camera access to play.</p>
+          <p class="cam-gate-state" id="camGateState" aria-live="polite"><i class="cam-spin" id="camGateSpin" hidden></i><span id="camGateMsg"></span></p>
+          <button class="btn primary" id="camGateBtn" type="button">Enable camera</button>
+          <button class="cam-gate-link" id="camGateMouse" type="button">Use mouse instead</button>
+        </div>
+      </div>
+    </div>
 
     <div class="lab-tools">
       <span class="hint" id="hint"></span>

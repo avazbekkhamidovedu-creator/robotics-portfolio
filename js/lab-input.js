@@ -61,6 +61,40 @@
   var video = null, stream = null, landmarker = null;
   var running = false, starting = false, token = 0, lastVideoT = -1, lastTs = 0;
 
+  // ---------- camera gate overlay over the lab canvas ----------
+  var gate = document.getElementById('camGate'), gateMsg = document.getElementById('camGateMsg');
+  var gateSpin = document.getElementById('camGateSpin'), gateState = document.getElementById('camGateState');
+  var gateBtn = document.getElementById('camGateBtn'), gateMouse = document.getElementById('camGateMouse');
+  var mouseOnly = false;
+  try { mouseOnly = sessionStorage.getItem('labMouse') === '1'; } catch (e) {}
+  var GATE_TEXT = {
+    waiting: 'Waiting for permission…',
+    loading: 'Loading hand model…',
+    denied: 'Camera is blocked. Click the camera or lock icon in the address bar, set Camera to Allow, then press Enable camera.',
+    nocam: 'No camera found. Connect one, then press Enable camera.',
+    busy: 'Camera is busy. Close other apps using it, then press Enable camera.',
+    insecure: 'Camera needs https or localhost.',
+    model: 'Hand model failed to load. Check your connection and press Enable camera.',
+    error: 'Camera error. Press Enable camera to try again.'
+  };
+  // phase: waiting | loading | denied | nocam | busy | insecure | model | error | on (hidden) | stopped (hidden, user choice)
+  function setGate(phase) {
+    var show = !mouseOnly && phase !== 'on' && phase !== 'stopped';
+    gate.hidden = !show;
+    if (!show) return;
+    var busy = phase === 'waiting' || phase === 'loading';
+    gateMsg.textContent = GATE_TEXT[phase] || '';
+    gateSpin.hidden = !busy;
+    gateState.classList.toggle('err', !busy);
+    gateBtn.disabled = busy;
+  }
+  gateBtn.addEventListener('click', function () { startCamera(); });
+  gateMouse.addEventListener('click', function () {
+    mouseOnly = true; gate.hidden = true;
+    try { sessionStorage.setItem('labMouse', '1'); } catch (e) {}
+    var c = document.getElementById('stage'); if (c) c.focus({ preventScroll: true });
+  });
+
   function setStatus(text, ledClass) {
     statusEl.textContent = text;
     led.className = 'led ' + (ledClass || 'off');
@@ -265,7 +299,7 @@
     }
   }
 
-  function stopCamera(msg, kind) {
+  function stopCamera(msg, kind, phase) {
     token++; running = false;
     if (stream) stream.getTracks().forEach(function (t) { t.stop(); });
     stream = null;
@@ -274,6 +308,7 @@
     pctx.clearRect(0, 0, preview.width, preview.height);
     camBtn.textContent = 'Start camera';
     setStatus(msg || 'Camera off', kind || 'off');
+    setGate(phase || 'stopped');
   }
 
   function explain(e) {
@@ -285,13 +320,22 @@
     return 'Camera error (' + (n || 'unknown') + ')';
   }
 
+  function phaseFor(e) {
+    var n = (e && e.name) || '';
+    if (n === 'NotAllowedError' || n === 'SecurityError') return 'denied';
+    if (n === 'NotFoundError' || n === 'OverconstrainedError') return 'nocam';
+    if (n === 'NotReadableError' || n === 'AbortError') return 'busy';
+    if (n === 'NoCamera') return 'insecure';
+    return 'error';
+  }
+
   async function startCamera() {
     if (starting || running) return;
     starting = true; camBtn.textContent = 'Stop camera';
     var my = ++token;
     try {
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw { name: 'NoCamera' };
-      setStatus('Allow camera…', 'amber');
+      setStatus('Allow camera…', 'amber'); setGate('waiting');
       try {
         stream = await navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 640 }, height: { ideal: 480 }, frameRate: { ideal: 30 }, facingMode: 'user' }, audio: false });
       } catch (e) {
@@ -303,20 +347,21 @@
       video.playsInline = true; video.muted = true; video.srcObject = stream;
       await video.play();
       if (!landmarker) {
-        setStatus('Loading model…', 'amber');
+        setStatus('Loading model…', 'amber'); setGate('loading');
         try { landmarker = await loadModel(); }
-        catch (e) { console.warn('model load failed', e); stopCamera('Model failed to load (offline?)', 'red'); return; }
+        catch (e) { console.warn('model load failed', e); stopCamera('Model failed to load (offline?)', 'red', 'model'); return; }
       }
       if (my !== token) return;                                      // user pressed Stop while loading
       running = true; lastVideoT = -1;
       camBtn.textContent = 'Stop camera';
-      setStatus('Show your hand', 'amber');
+      setStatus('Show your hand', 'amber'); setGate('on');
       loop();
     } catch (e) {
-      if (my === token) stopCamera(explain(e), 'red');
+      if (my === token) stopCamera(explain(e), 'red', phaseFor(e));
     } finally { starting = false; }
   }
 
   camBtn.addEventListener('click', function () { if (running || starting) stopCamera(); else startCamera(); });
+  if (!mouseOnly) startCamera();       // ask for the camera right away
   window.addEventListener('pagehide', function () { if (stream) stream.getTracks().forEach(function (t) { t.stop(); }); });
 })();
